@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Octo Docs Refresh",
+      "owner": "Mona",
+      "status": "On track",
+      "recentActivity": "Merged the new getting-started guide",
+      "priority": "High",
+      "summary": "Rewriting onboarding docs so new contributors ship a first PR in a day."
+    },
+    {
+      "name": "CI Speedup",
+      "owner": "Hubot",
+      "status": "At risk",
+      "recentActivity": "Flaky integration tests blocking the cache rollout",
+      "priority": "Critical",
+      "summary": "Cutting pipeline time in half with caching and test sharding."
+    },
+    {
+      "name": "Accessibility Audit",
+      "owner": "Copilot",
+      "status": "In review",
+      "recentActivity": "Opened PR with color-contrast fixes",
+      "priority": "Medium",
+      "summary": "Bringing core pages up to WCAG 2.2 AA."
+    },
+    {
+      "name": "Mobile Notifications",
+      "owner": "Octocat",
+      "status": "Blocked",
+      "recentActivity": "Waiting on push-service credentials",
+      "priority": "High",
+      "summary": "Delivering review and mention alerts to the mobile app."
+    },
+    {
+      "name": "Community Showcase",
+      "owner": "Ducky",
+      "status": "Done",
+      "recentActivity": "Published the December contributor highlights",
+      "priority": "Low",
+      "summary": "Monthly page celebrating community contributions."
+    }
+  ]
+}
