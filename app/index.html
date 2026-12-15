@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">Mona's team</p>
+        <h1>Project Pulse</h1>
+        <p class="subtitle">Who owns what, how it's going, and what changed recently.</p>
+      </div>
+      <dl class="summary" id="summary" aria-label="Project summary"></dl>
+    </header>
+    <main>
+      <p class="message" id="message" role="status">Loading projects…</p>
+      <section class="project-grid" id="projects" aria-label="Projects"></section>
+    </main>
+  </div>
+
+  <script>
+    const DATA_URL = 'project-data.json';
+
+    function slug(value) {
+      return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    }
+
+    function createProjectCard(project) {
+      const card = document.createElement('article');
+      card.className = 'project-card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      const title = document.createElement('h2');
+      title.textContent = project.name;
+      const status = document.createElement('span');
+      status.className = 'badge status status-' + slug(project.status);
+      status.textContent = project.status;
+      header.append(title, status);
+
+      const summary = document.createElement('p');
+      summary.className = 'card-summary';
+      summary.textContent = project.summary || '';
+
+      const details = document.createElement('dl');
+      details.className = 'card-details';
+      const rows = [
+        ['Owner', project.owner, 'owner'],
+        ['Priority', project.priority, 'priority priority-' + slug(project.priority)],
+        ['Recent activity', project.recentActivity, 'recentActivity']
+      ];
+      rows.forEach(function (row) {
+        const dt = document.createElement('dt');
+        dt.textContent = row[0];
+        const dd = document.createElement('dd');
+        dd.className = row[2];
+        dd.textContent = row[1];
+        details.append(dt, dd);
+      });
+
+      card.append(header, summary, details);
+      return card;
+    }
+
+    function renderSummary(projects) {
+      const summary = document.getElementById('summary');
+      const counts = [
+        ['Projects', projects.length],
+        ['At risk or blocked', projects.filter(function (p) { return /risk|blocked/i.test(p.status); }).length],
+        ['Done', projects.filter(function (p) { return /done/i.test(p.status); }).length]
+      ];
+      counts.forEach(function (item) {
+        const wrap = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = item[0];
+        const dd = document.createElement('dd');
+        dd.textContent = item[1];
+        wrap.append(dd, dt);
+        summary.append(wrap);
+      });
+    }
+
+    async function loadProjects() {
+      const message = document.getElementById('message');
+      try {
+        const response = await fetch(DATA_URL);
+        if (!response.ok) {
+          throw new Error('Could not load ' + DATA_URL + ' (HTTP ' + response.status + ')');
+        }
+        const data = await response.json();
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const grid = document.getElementById('projects');
+        projects.forEach(function (project) {
+          grid.append(createProjectCard(project));
+        });
+        renderSummary(projects);
+        message.textContent = projects.length ? '' : 'No projects found.';
+        message.hidden = projects.length > 0;
+      } catch (error) {
+        message.textContent = error.message + '. Run the "Run Project Pulse Dashboard" launch configuration.';
+        message.classList.add('error');
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>
